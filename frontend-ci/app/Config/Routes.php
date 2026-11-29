@@ -19,6 +19,8 @@ $routes->get('/patients/create', 'PatientController::createForm');
 // Enregistrement (POST)
 $routes->post('/patients/create', 'PatientController::create');
 
+$routes->get('/patient/qr/(:num)', 'PatientController::publicInfo/$1');
+
 $routes->get(
     '/patients/(:num)',
     'PatientController::detail/$1'

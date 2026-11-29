@@ -13,11 +13,7 @@ class PatientApi
         $this->cookieFile = sys_get_temp_dir() . '/patient_java_cookie.txt';
     }
 
-    /*
-     * =========================
-     * CONNEXION JAVA
-     * =========================
-     */
+    //connexion java
     public function login(string $role = 'MEDECIN'): bool
     {
         $url = $this->url . '/login?role=' . urlencode($role);
@@ -47,21 +43,13 @@ class PatientApi
         return true;
     }
 
-    /*
-     * =========================
-     * LISTE DES PATIENTS
-     * =========================
-     */
+    //liste patient
     public function getAll(): array
     {
         return $this->json($this->request('/patients'));
     }
 
-    /*
-     * =========================
-     * PATIENT PAR ID
-     * =========================
-     */
+   //patient par id
     public function getById(int $id): array
     {
         return $this->json(
@@ -69,11 +57,7 @@ class PatientApi
         );
     }
 
-    /*
-     * =========================
-     * MODIFIER PATIENT
-     * =========================
-     */
+    //modifier patient
     public function update(array $p): string
     {
         return $this->request('/patients/update', [
@@ -87,21 +71,13 @@ class PatientApi
         ]);
     }
 
-    /*
-     * =========================
-     * SUPPRIMER PATIENT
-     * =========================
-     */
+   //supprimer patient
     public function delete(int $id): string
     {
         return $this->request('/patients/delete', ['id' => $id]);
     }
 
-    /*
-     * =========================
-     * REQUETE GENERIQUE
-     * =========================
-     */
+    //requete generique
     private function request(string $path, ?array $post = null): string
     {
         if (!$this->logged) {
@@ -140,11 +116,7 @@ class PatientApi
         return $response;
     }
 
-    /*
-     * =========================
-     * JSON
-     * =========================
-     */
+   //json
     private function json(string $response): array
     {
         $data = json_decode($response, true);
