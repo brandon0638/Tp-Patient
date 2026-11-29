@@ -28,7 +28,7 @@ public class AuthController {
     @UrlMapping(value = "/login",method = "GET")
     public String login(@Param("role") String role,SessionAko session) {
 
-        if (!role.equals("MEDECIN") && !role.equals("PATIENT")) {
+        if (role == null || (!role.equals("MEDECIN") && !role.equals("PATIENT")))  {
 
             return "Role invalide";
         }

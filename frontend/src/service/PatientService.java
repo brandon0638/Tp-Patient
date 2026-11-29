@@ -18,8 +18,8 @@ public class PatientService{
         return repository.save(patient);
     }
 
-    public List<Patient> findAll() throws Exception{
-        return repository.findAll();
+    public List<Patient> getAll() throws Exception{
+        return repository.getAll();
     }
 
     public Patient findById(int id) throws Exception{
