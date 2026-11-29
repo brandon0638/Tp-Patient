@@ -85,7 +85,7 @@ public class PatientRepository {
     }
 
     
-    public List<Patient> findAll() throws Exception {
+    public List<Patient> getAll() throws Exception {
 
         List<Patient> patients = new ArrayList<>();
 

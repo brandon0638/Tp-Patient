@@ -26,8 +26,8 @@ public class PatientController{
     @Role({"MEDECIN","PATIENT"})
     @WebAPI
     @UrlMapping(value="/patients",method="GET")
-    public List<Patient> findAll() throws Exception{
-        return service.findAll();
+    public List<Patient> getAll() throws Exception{
+        return service.getAll();
     }
 
 

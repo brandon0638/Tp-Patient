@@ -195,7 +195,14 @@ public class AnnotationUtil {
             }
         }
 
-        return method.invoke(controller, arguments);
+        try {
+            return method.invoke(controller, arguments);
+        } catch (java.lang.reflect.InvocationTargetException e) {
+            Throwable cause = e.getCause();
+            if (cause instanceof Exception) throw (Exception) cause;
+            if (cause instanceof Error) throw (Error) cause;
+            throw e;
+        }
     }
 
     
@@ -352,6 +359,13 @@ public class AnnotationUtil {
             return value.charAt(0);
         }
 
+        if (type == java.time.LocalDate.class) {
+            return java.time.LocalDate.parse(value);
+        }
+        if (type == java.time.LocalDateTime.class) {
+            return java.time.LocalDateTime.parse(value);
+        }
+
         throw new IllegalArgumentException("Type non supporte pour le binding : " + type.getName());
     }
 
@@ -401,7 +415,9 @@ public class AnnotationUtil {
             || type == Boolean.class || type == boolean.class
             || type == Short.class || type == short.class
             || type == Byte.class || type == byte.class
-            || type == Character.class || type == char.class;
+            || type == Character.class || type == char.class
+            || type == java.time.LocalDate.class
+            || type == java.time.LocalDateTime.class;
     }
 
     
