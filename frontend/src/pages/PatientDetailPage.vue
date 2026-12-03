@@ -2,6 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { getPatient, type Patient } from '../services/patients'
+import PatientQRCode from '../components/PatientQRCode.vue'
 
 const route = useRoute()
 const patient = ref<Patient | null>(null)
@@ -97,11 +98,18 @@ onMounted(async () => {
         </div>
       </div>
 
+      <div class="detail-divider"></div>
+      
+      <PatientQRCode
+        v-if="patient"
+        :patient-id="patient.id"
+        />
       <div class="form-actions">
         <RouterLink to="/patients" class="button button-secondary">
           Retour à la liste
         </RouterLink>
       </div>
+
     </div>
   </section>
 </template>
