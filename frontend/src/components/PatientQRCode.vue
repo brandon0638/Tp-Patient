@@ -13,7 +13,8 @@ const erreur = ref('')
 
 // Adresse du serveur PHP
 const urlPatient = computed(() => {
-  return `http://localhost:8000/index.php?id=${props.patientId}`
+  // return `http://localhost:8000/index.php?id=${props.patientId}`
+  return `${window.location.protocol}//${window.location.hostname}:8000/index.php?id=${props.patientId}`
 })
 
 async function genererQRCode() {

@@ -4,7 +4,7 @@ import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
-@ComponentScan(basePackages = {"controller","service","repository"})
+@ComponentScan(basePackages = {"controller","service","repository","messaging"})
 public class SpringConfig{
 
 }

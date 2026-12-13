@@ -6,15 +6,17 @@ import com.rabbitmq.client.Channel;
 import com.rabbitmq.client.AMQP;
 
 import java.nio.charset.StandardCharsets;
+import org.springframework.stereotype.Component;
 import java.util.UUID;
 
+@Component
 public class RabbitMQProducer {
 
     private static final String HOST = "localhost";
     private static final int PORT = 5672;
 
     private static final String USERNAME = "admin";
-    private static final String PASSWORD = "TON_MOT_DE_PASSE";
+    private static final String PASSWORD = "admin123";
 
     private static final String QUEUE_NAME = "patient.queue";
 

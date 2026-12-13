@@ -1,4 +1,4 @@
-import { createRouter, createWebHashHistory } from 'vue-router'
+import { createRouter, createWebHistory} from 'vue-router'
 import { estConnecte } from '../services/auth'
 
 import LoginPage from '../pages/LoginPage.vue'
@@ -10,7 +10,9 @@ import PatientCreatePage from '../pages/PatientCreatePage.vue'
 import PatientEditPage from '../pages/PatientEditPage.vue'
 
 const router = createRouter({
-  history: createWebHashHistory(),
+  
+
+  history: createWebHistory(),
 
   routes: [
     {
