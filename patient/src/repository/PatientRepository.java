@@ -15,7 +15,8 @@ import java.util.List;
 @Repository
 public class PatientRepository {
 
-    private static final String URL = "jdbc:mysql://localhost:3306/patient";
+    // private static final String URL = "jdbc:mysql://localhost:3306/patient";
+    private static final String URL = "jdbc:mysql://[::1]:3306/patient";
 
     private static final String USER = "root";
     private static final String PASSWORD = "";
