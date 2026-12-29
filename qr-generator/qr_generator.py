@@ -4,37 +4,36 @@ import qrcode
 from config import QR_BASE_URL, CDN_PATH
 
 
-def generate_qr_code(patient):
-    patient_id = patient["id"]
+def generate_qr_code(consultation):
+    consultation_id = consultation["id"]
 
-    url = f"{QR_BASE_URL}/{patient_id}"
+    url = f"{QR_BASE_URL}/{consultation_id}"
 
-    patient_directory = os.path.join(
+    consultation_directory = os.path.join(
         CDN_PATH,
-        str(patient_id),
+        str(consultation_id),
         "qrcode"
     )
 
-    os.makedirs(patient_directory, exist_ok=True)
+    os.makedirs(consultation_directory, exist_ok=True)
 
     qr_file = os.path.join(
-        patient_directory,
+        consultation_directory,
         "1-qrcode.jpeg"
     )
 
     if os.path.exists(qr_file):
-        print(f"[EXISTE] Patient {patient_id} : QR déjà présent")
+        print(
+            f"[EXISTE] Consultation {consultation_id} : "
+            "QR déjà présent"
+        )
         return
 
     qr = qrcode.make(url)
-
     qr = qr.convert("RGB")
 
-    qr.save(
-        qr_file,
-        format="JPEG"
-    )
+    qr.save(qr_file, format="JPEG")
 
-    print(f"[CREATION] Patient {patient_id}")
+    print(f"[CREATION] Consultation {consultation_id}")
     print(f"           URL : {url}")
     print(f"           Fichier : {qr_file}")

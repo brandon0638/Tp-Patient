@@ -1,23 +1,26 @@
-from api import get_all_patients
+from api import get_all_consultations
 from qr_generator import generate_qr_code
 
 
 def main():
+
     print("======================================")
-    print("   GENERATEUR DE QR CODES PATIENTS")
+    print("  GENERATEUR DE QR CODES CONSULTATIONS")
     print("======================================")
 
     try:
-        patients = get_all_patients()
+        consultations = get_all_consultations()
 
-        print(f"{len(patients)} patient(s) recupere(s)")
+        print(
+            f"{len(consultations)} consultation(s) récupérée(s)"
+        )
         print()
 
-        for patient in patients:
-            generate_qr_code(patient)
+        for consultation in consultations:
+            generate_qr_code(consultation)
 
         print()
-        print("Generation terminee.")
+        print("Génération terminée.")
 
     except Exception as e:
         print("Erreur :", e)

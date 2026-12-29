@@ -1,8 +1,26 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
-import { logout } from '../services/auth'
+import { logout, getRole } from '../services/auth'
 
 const router = useRouter()
+
+const role = getRole()
+
+const estMedecin = role === 'MEDECIN'
+
+const titreEspace = estMedecin
+  ? 'ESPACE MÉDECIN'
+  : 'ESPACE PATIENT'
+
+const titrePrincipal = estMedecin
+  ? 'Gestion des patients'
+  : 'Mon espace médical'
+
+const nomUtilisateur = estMedecin
+  ? 'Médecin'
+  : 'Patient'
+
+const initiale = estMedecin ? 'M' : 'P'
 
 async function deconnecter() {
   try {
@@ -18,19 +36,30 @@ async function deconnecter() {
 <template>
   <header class="topbar">
     <div>
-      <span class="topbar-label">ESPACE MÉDECIN</span>
-      <h2>Gestion des patients</h2>
+      <span class="topbar-label">
+        {{ titreEspace }}
+      </span>
+
+      <h2>{{ titrePrincipal }}</h2>
     </div>
 
     <div class="topbar-user">
-      <div class="avatar">M</div>
-
-      <div class="user-info">
-        <strong>Médecin</strong>
-        <span>Administrateur</span>
+      <div class="avatar">
+        {{ initiale }}
       </div>
 
-      <button class="logout-button" @click="deconnecter">
+      <div class="user-info">
+        <strong>{{ nomUtilisateur }}</strong>
+
+        <span>
+          {{ estMedecin ? 'Professionnel de santé' : 'Espace personnel' }}
+        </span>
+      </div>
+
+      <button
+        class="logout-button"
+        @click="deconnecter"
+      >
         Déconnexion
       </button>
     </div>

@@ -2,14 +2,27 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import PatientForm from '../components/PatientForm.vue'
-import { ajouterPatient } from '../services/patients'
-import type { Patient } from '../services/patients'
+import {
+  ajouterPatient,
+  type Patient,
+} from '../services/patients'
+import { getRole } from '../services/auth'
 
 const router = useRouter()
+
+const estMedecin = getRole() === 'MEDECIN'
+
 const chargement = ref(false)
 const erreur = ref('')
 
-async function enregistrer(donnees: Omit<Patient, 'id'> | Patient) {
+async function enregistrer(
+  donnees: Omit<Patient, 'id'> | Patient
+) {
+  if (!estMedecin) {
+    await router.replace('/patients')
+    return
+  }
+
   chargement.value = true
   erreur.value = ''
 
@@ -17,9 +30,11 @@ async function enregistrer(donnees: Omit<Patient, 'id'> | Patient) {
     await ajouterPatient(donnees)
     await router.push('/patients')
   } catch (error: any) {
-    erreur.value = error.response?.data?.message ||
+    erreur.value =
+      error.response?.data?.message ||
       error.response?.data ||
-      error.message
+      error.message ||
+      'Impossible d’ajouter le patient.'
   } finally {
     chargement.value = false
   }
@@ -27,7 +42,7 @@ async function enregistrer(donnees: Omit<Patient, 'id'> | Patient) {
 </script>
 
 <template>
-  <section>
+  <section v-if="estMedecin">
     <div class="page-heading">
       <div>
         <span class="eyebrow">NOUVEAU DOSSIER</span>
@@ -36,7 +51,9 @@ async function enregistrer(donnees: Omit<Patient, 'id'> | Patient) {
       </div>
     </div>
 
-    <p v-if="erreur" class="alert alert-error">{{ erreur }}</p>
+    <p v-if="erreur" class="alert alert-error">
+      {{ erreur }}
+    </p>
 
     <PatientForm
       mode="create"

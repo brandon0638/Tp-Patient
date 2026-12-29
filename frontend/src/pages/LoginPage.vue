@@ -1,9 +1,13 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { loginMedecin } from '../services/auth'
+import { login } from '../services/auth'
 
 const router = useRouter()
+
+const email = ref('')
+const motDePasse = ref('')
+
 const chargement = ref(false)
 const erreur = ref('')
 
@@ -12,14 +16,27 @@ async function connecter() {
   chargement.value = true
 
   try {
-    await loginMedecin()
-    await router.replace('/')
+    const role = await login(
+      email.value.trim(),
+      motDePasse.value,
+    )
+
+    if (role === 'MEDECIN') {
+      await router.replace('/')
+    } else {
+      await router.replace('/patients')
+    }
   } catch (error: any) {
+    console.error('Erreur de connexion :', error)
+
+    const reponse = error.response?.data
+
     erreur.value =
-      error.response?.data?.message ||
-      error.response?.data ||
-      error.message ||
-      'Impossible de contacter le serveur.'
+      typeof reponse === 'string'
+        ? reponse
+        : reponse?.message ||
+          error.message ||
+          'Impossible de contacter le serveur.'
   } finally {
     chargement.value = false
   }
@@ -33,31 +50,61 @@ async function connecter() {
 
       <div class="login-heading">
         <span class="eyebrow">ESPACE PROFESSIONNEL</span>
+
         <h1>Bienvenue sur MedCare</h1>
-        <p>Connectez-vous pour gérer vos patients.</p>
+
+        <p>
+          Connectez-vous pour accéder à votre espace médical.
+        </p>
       </div>
 
-      <div class="login-doctor">
-        <div class="avatar large">M</div>
-        <div>
-          <strong>Accès médecin</strong>
-          <span>Authentification de test</span>
+      <form @submit.prevent="connecter">
+        <div class="form-grid" style="grid-template-columns: 1fr; gap: 16px; margin-top: 27px;">
+
+          <div class="form-field">
+            <label for="email">Adresse e-mail</label>
+
+            <input
+              id="email"
+              v-model="email"
+              type="email"
+              placeholder="exemple@email.com"
+              required
+              autocomplete="username"
+            />
+          </div>
+
+          <div class="form-field">
+            <label for="motDePasse">Mot de passe</label>
+
+            <input
+              id="motDePasse"
+              v-model="motDePasse"
+              type="password"
+              placeholder="Votre mot de passe"
+              required
+              autocomplete="current-password"
+            />
+          </div>
+
         </div>
-      </div>
 
-      <p v-if="erreur" class="alert alert-error">{{ erreur }}</p>
+        <p v-if="erreur" class="alert alert-error">
+          {{ erreur }}
+        </p>
 
-      <button
-        class="button button-primary login-submit"
-        :disabled="chargement"
-        @click="connecter"
-      >
-        {{ chargement ? 'Connexion...' : 'Se connecter' }}
-        <span>→</span>
-      </button>
+        <button
+          type="submit"
+          class="button button-primary login-submit"
+          :disabled="chargement"
+        >
+          {{ chargement ? 'Connexion...' : 'Se connecter' }}
+          <span>→</span>
+        </button>
+      </form>
 
       <p class="login-note">
-        Connexion de démonstration réservée au médecin.
+        Accès sécurisé réservé aux utilisateurs autorisés.
       </p>
     </section>
 

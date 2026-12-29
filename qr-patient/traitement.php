@@ -1,120 +1,255 @@
+
 <?php
 
 require_once __DIR__ . '/config.php';
 
-//initialisation
+// =====================================================
+// 1. INITIALISATION
+// =====================================================
 
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
 
+$consultation = null;
 $patient = null;
-$erreur = null;
+$ordonnance = null;
 
-//verification identifiant
+$erreur = null;
+$erreurOrdonnance = null;
+
+// =====================================================
+// 2. VERIFICATION DE L'IDENTIFIANT
+// =====================================================
+
 if (!$id || $id <= 0) {
 
-    $erreur = "Identifiant du patient invalide.";
+    $erreur = "Identifiant de consultation invalide.";
 
 } else {
-
-   //initialsation session
 
     $curl = curl_init();
 
     curl_setopt_array($curl, [
         CURLOPT_RETURNTRANSFER => true,
         CURLOPT_TIMEOUT => 15,
-
-        // Activer la gestion des cookies en mémoire
         CURLOPT_COOKIEFILE => '',
-
-        // Accepter les réponses JSON
         CURLOPT_HTTPHEADER => [
             'Accept: application/json'
         ]
     ]);
 
-    //authentification aupres de java
+    // =================================================
+    // 3. AUTHENTIFICATION AUPRES DE L'API JAVA
+    // =================================================
 
-    $urlLogin = API_URL . '/login?role=MEDECIN';
-
-    curl_setopt($curl, CURLOPT_URL, $urlLogin);
-    curl_setopt($curl, CURLOPT_HTTPGET, true);
+    curl_setopt_array($curl, [
+        CURLOPT_URL => API_URL . '/login',
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => http_build_query([
+            'email' => 'hery.rakoto@gmail.com',
+            'motDePasse' => 'Medecin123!'
+        ])
+    ]);
 
     $reponseLogin = curl_exec($curl);
-    $erreurLogin = curl_error($curl);
     $codeLogin = curl_getinfo($curl, CURLINFO_HTTP_CODE);
 
     if ($reponseLogin === false) {
 
-        $erreur = "Erreur de connexion au serveur Java : " . $erreurLogin;
+        $erreur = "Erreur de connexion Java : " . curl_error($curl);
 
     } elseif ($codeLogin < 200 || $codeLogin >= 400) {
 
-        $erreur = "Echec de l'authentification Java.";
+        $erreur = "Échec de l'authentification Java.";
         $erreur .= " HTTP : " . $codeLogin;
         $erreur .= " | Réponse : " . substr($reponseLogin, 0, 500);
 
     } else {
 
-       //recuperation patient via api
+        // =================================================
+        // 4. RECUPERATION DE LA CONSULTATION
+        // =================================================
 
-        $urlPatient = API_URL . '/patients/detail?id=' . $id;
-
-        curl_setopt($curl, CURLOPT_URL, $urlPatient);
+        curl_setopt_array($curl, [
+            CURLOPT_URL => API_URL . '/consultations/detail?id=' . $id,
+            CURLOPT_POST => false,
+            CURLOPT_POSTFIELDS => null,
+            CURLOPT_HTTPGET => true
+        ]);
 
         $reponse = curl_exec($curl);
-        $erreurCurl = curl_error($curl);
         $codeHTTP = curl_getinfo($curl, CURLINFO_HTTP_CODE);
-
-        //verification reponse
 
         if ($reponse === false) {
 
-            $erreur = "Erreur lors de l'appel de l'API : " . $erreurCurl;
+            $erreur = "Erreur API consultation : " . curl_error($curl);
 
         } elseif ($codeHTTP !== 200) {
 
-            $erreur = "Erreur API HTTP : " . $codeHTTP;
+            $erreur = "Erreur API consultation HTTP : " . $codeHTTP;
             $erreur .= " | Réponse : " . substr($reponse, 0, 500);
 
         } else {
 
-           //convertion json en tableau php
             $donnees = json_decode($reponse, true);
 
-            if (!is_array($donnees)) {
+            if (isset($donnees['consultation'])) {
 
-                $erreur = "La réponse de l'API n'est pas un JSON valide.";
+                $donnees = $donnees['consultation'];
+
+            } elseif (isset($donnees['data'])) {
+
+                $donnees = $donnees['data'];
+            }
+
+            if (is_array($donnees) && isset($donnees['id'])) {
+
+                $consultation = $donnees;
 
             } else {
 
-                // Gestion des éventuelles enveloppes JSON
-                if (isset($donnees['patient']) && is_array($donnees['patient'])) {
+                $erreur = "Les informations de la consultation sont introuvables.";
+            }
+        }
 
-                    $donnees = $donnees['patient'];
+        // =================================================
+        // 5. RECUPERATION DU PATIENT
+        // =================================================
 
-                } elseif (isset($donnees['data']) && is_array($donnees['data'])) {
+        if ($consultation !== null && $erreur === null) {
 
-                    $donnees = $donnees['data'];
-                }
+            $idPatient = $consultation['idPatient'] ?? null;
 
-                // Vérifier que le patient existe
-                if (isset($donnees['id'])) {
+            if (!$idPatient) {
 
-                    $patient = $donnees;
+                $erreur = "Identifiant du patient absent de la consultation.";
+
+            } else {
+
+                curl_setopt_array($curl, [
+                    CURLOPT_URL => API_URL . '/patients/detail?id=' . $idPatient,
+                    CURLOPT_POST => false,
+                    CURLOPT_POSTFIELDS => null,
+                    CURLOPT_HTTPGET => true
+                ]);
+
+                $reponsePatient = curl_exec($curl);
+                $codePatient = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+
+                if ($reponsePatient === false) {
+
+                    $erreur = "Erreur API patient : " . curl_error($curl);
+
+                } elseif ($codePatient !== 200) {
+
+                    $erreur = "Erreur API patient HTTP : " . $codePatient;
+                    $erreur .= " | Réponse : " . substr($reponsePatient, 0, 500);
 
                 } else {
 
-                    $erreur = "Les informations du patient sont introuvables.";
+                    $donneesPatient = json_decode($reponsePatient, true);
+
+                    if (isset($donneesPatient['patient'])) {
+
+                        $donneesPatient = $donneesPatient['patient'];
+
+                    } elseif (isset($donneesPatient['data'])) {
+
+                        $donneesPatient = $donneesPatient['data'];
+                    }
+
+                    if (is_array($donneesPatient) && isset($donneesPatient['id'])) {
+
+                        $patient = $donneesPatient;
+
+                    } else {
+
+                        $erreur = "Les informations du patient sont introuvables.";
+                    }
                 }
+            }
+        }
+
+        // =================================================
+        // 6. RECUPERATION DE L'ORDONNANCE
+        // =================================================
+
+        if ($consultation !== null && $erreur === null) {
+
+            curl_setopt_array($curl, [
+                CURLOPT_URL => API_URL . '/ordonnances/consultation?id=' . $id,
+                CURLOPT_POST => false,
+                CURLOPT_POSTFIELDS => null,
+                CURLOPT_HTTPGET => true
+            ]);
+
+            $reponseOrdonnance = curl_exec($curl);
+            $codeOrdonnance = curl_getinfo($curl, CURLINFO_HTTP_CODE);
+
+            if ($reponseOrdonnance === false) {
+
+                $erreurOrdonnance = "Erreur lors de la récupération de l'ordonnance : "
+                    . curl_error($curl);
+
+            } elseif ($codeOrdonnance === 404) {
+
+                // Aucune ordonnance enregistrée
+                $ordonnance = null;
+
+            } elseif ($codeOrdonnance === 200) {
+
+                $donneesOrdonnance = json_decode($reponseOrdonnance, true);
+
+                if (json_last_error() !== JSON_ERROR_NONE) {
+
+                    $erreurOrdonnance = "Réponse JSON de l'ordonnance invalide.";
+
+                } elseif ($donneesOrdonnance === null) {
+
+                    // L'API renvoie null lorsqu'il n'existe aucune ordonnance
+                    $ordonnance = null;
+
+                } else {
+
+                    // Gestion des réponses encapsulées
+                    if (isset($donneesOrdonnance['ordonnance'])) {
+
+                        $donneesOrdonnance = $donneesOrdonnance['ordonnance'];
+
+                    } elseif (isset($donneesOrdonnance['data'])) {
+
+                        $donneesOrdonnance = $donneesOrdonnance['data'];
+                    }
+
+                    if (
+                        is_array($donneesOrdonnance)
+                        && isset($donneesOrdonnance['id'])
+                    ) {
+
+                        $ordonnance = $donneesOrdonnance;
+
+                    } else {
+
+                        $erreurOrdonnance = "Réponse de l'ordonnance invalide.";
+                    }
+                }
+
+            } else {
+
+                $erreurOrdonnance = "Erreur API ordonnance HTTP : "
+                    . $codeOrdonnance;
+                $erreurOrdonnance .= " | Réponse : "
+                    . substr($reponseOrdonnance, 0, 500);
             }
         }
     }
 
-    // Pas de curl_close() 
+    // Fermeture de la connexion cURL
+    unset($curl);
 }
 
-//fonction securisation html
+// =====================================================
+// 7. SECURISATION HTML
+// =====================================================
 
 function afficher($valeur): string
 {
@@ -129,10 +264,12 @@ function afficher($valeur): string
     );
 }
 
-//formatage date
+// =====================================================
+// 8. FORMATAGE DES DATES
+// =====================================================
+
 function formaterDate($date): string
 {
-    // Format tableau : [année, mois, jour]
     if (is_array($date) && count($date) >= 3) {
 
         return sprintf(
@@ -148,7 +285,8 @@ function formaterDate($date): string
         $timestamp = strtotime($date);
 
         if ($timestamp !== false) {
-            return date('d/m/Y', $timestamp);
+
+            return date('d/m/Y H:i', $timestamp);
         }
     }
 
