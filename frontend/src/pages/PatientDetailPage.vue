@@ -1,10 +1,17 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import { getPatient, type Patient } from '../services/patients'
+import {
+  getPatient,
+  type Patient,
+} from '../services/patients'
+import { getRole } from '../services/auth'
 import PatientQRCode from '../components/PatientQRCode.vue'
 
 const route = useRoute()
+
+const estMedecin = getRole() === 'MEDECIN'
+
 const patient = ref<Patient | null>(null)
 const chargement = ref(true)
 const erreur = ref('')
@@ -14,10 +21,14 @@ onMounted(async () => {
     patient.value = await getPatient(Number(route.params.id))
 
     if (!patient.value) {
-      erreur.value = 'Patient introuvable.'
+      erreur.value = 'Patient introuvable ou accès non autorisé.'
     }
   } catch (error: any) {
-    erreur.value = error.response?.data || error.message
+    erreur.value =
+      error.response?.data?.message ||
+      error.response?.data ||
+      error.message ||
+      'Impossible de charger le dossier.'
   } finally {
     chargement.value = false
   }
@@ -29,12 +40,22 @@ onMounted(async () => {
     <div class="page-heading">
       <div>
         <span class="eyebrow">DOSSIER MÉDICAL</span>
-        <h1>Détails du patient</h1>
-        <p>Consultez les informations personnelles du patient.</p>
+
+        <h1>
+          {{ estMedecin ? 'Détails du patient' : 'Mon dossier médical' }}
+        </h1>
+
+        <p>
+          {{
+            estMedecin
+              ? 'Consultez les informations personnelles du patient.'
+              : 'Consultez vos informations personnelles.'
+          }}
+        </p>
       </div>
 
       <RouterLink
-        v-if="patient"
+        v-if="patient && estMedecin"
         :to="`/patients/${patient.id}/modifier`"
         class="button button-primary"
       >
@@ -46,7 +67,9 @@ onMounted(async () => {
       Chargement du dossier...
     </div>
 
-    <p v-else-if="erreur" class="alert alert-error">{{ erreur }}</p>
+    <p v-else-if="erreur" class="alert alert-error">
+      {{ erreur }}
+    </p>
 
     <div v-else-if="patient" class="detail-card">
       <div class="detail-profile">
@@ -56,8 +79,10 @@ onMounted(async () => {
 
         <div>
           <h2>{{ patient.nom }} {{ patient.prenom }}</h2>
+
           <span class="detail-reference">
-            Référence du dossier #{{ patient.id }}
+            {{ estMedecin ? 'Référence du dossier' : 'Mon dossier' }}
+            #{{ patient.id }}
           </span>
         </div>
       </div>
@@ -99,17 +124,19 @@ onMounted(async () => {
       </div>
 
       <div class="detail-divider"></div>
-      
+
       <PatientQRCode
-        v-if="patient"
         :patient-id="patient.id"
-        />
+      />
+
       <div class="form-actions">
-        <RouterLink to="/patients" class="button button-secondary">
-          Retour à la liste
+        <RouterLink
+          to="/patients"
+          class="button button-secondary"
+        >
+          Retour
         </RouterLink>
       </div>
-
     </div>
   </section>
 </template>

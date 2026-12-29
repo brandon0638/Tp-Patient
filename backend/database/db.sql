@@ -90,3 +90,43 @@ CREATE TABLE IF NOT EXISTS utilisateur (
     FOREIGN KEY (id_patient) REFERENCES patient(id),
     CHECK ((role = 'MEDECIN' AND id_medecin IS NOT NULL AND id_patient IS NULL) OR (role = 'PATIENT' AND id_patient IS NOT NULL AND id_medecin IS NULL))
 );
+
+
+
+
+INSERT INTO medecin (nom, prenom, specialite, telephone, email) VALUES
+('RAKOTO', 'Hery', 'Cardiologie', '0341234567', 'hery.rakoto@gmail.com'),
+('RABE', 'Mialy', 'Pédiatrie', '0342345678', 'mialy.rabe@gmail.com'),
+('RANDRIA', 'Tiana', 'Médecine générale', '0343456789', 'tiana.randria@gmail.com');
+
+
+
+INSERT INTO etablissement (nom, adresse, telephone) VALUES
+('Clinique Saint Jean', 'Analamahitsy, Antananarivo', '0202212345'),
+('Centre Médical Ankadifotsy', 'Ankadifotsy, Antananarivo', '0202223456'),
+('Hôpital Universitaire', 'Ampefiloha, Antananarivo', '0202234567');
+
+
+
+
+INSERT INTO utilisateur (email, mot_de_passe_hash, role, id_medecin, id_patient) VALUES
+('hery.rakoto@gmail.com','HASH_BCRYPT_MEDECIN','MEDECIN',1,NULL),
+('patient.jean@gmail.com','HASH_BCRYPT_PATIENT','PATIENT',NULL,1);
+
+
+
+SELECT email,LENGTH(mot_de_passe_hash) AS longueur, LEFT(mot_de_passe_hash, 7) AS debut_hash FROM utilisateur;
+
+
+
+UPDATE utilisateur
+SET mot_de_passe_hash = CASE
+    WHEN email = 'hery.rakoto@gmail.com'
+        THEN '$2a$12$NCkdu0LrBue6/iw2V86BROF3TgVBZmjVEB4KUXFHkNzJbo0Eph7zq'
+    WHEN email = 'patient.jean@gmail.com'
+        THEN '$2a$12$By3S2t5p674clxWTtOle4urSNFUUgyEfLWhGzG54winn36dTPtDHW'
+END
+WHERE email IN (
+    'hery.rakoto@gmail.com',
+    'patient.jean@gmail.com'
+);

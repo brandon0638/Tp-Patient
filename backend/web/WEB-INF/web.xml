@@ -58,4 +58,9 @@
         <url-pattern>/</url-pattern>
     </servlet-mapping>
 
+    <session-config>
+        <!-- Expiration après 1 minutes d'inactivité -->
+        <session-timeout>1</session-timeout>
+    </session-config>
+
 </web-app>
