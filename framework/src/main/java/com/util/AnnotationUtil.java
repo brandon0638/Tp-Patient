@@ -30,6 +30,9 @@ import javax.servlet.ServletContext;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
 import javax.servlet.http.Part;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.util.stream.Collectors;
 
 import org.springframework.context.ApplicationContext;
 
@@ -37,6 +40,9 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
+
+
+import com.fasterxml.jackson.databind.DeserializationFeature;
 public class AnnotationUtil {
 
     private static List<Class<?>> classes = new ArrayList<>();
@@ -428,14 +434,52 @@ public class AnnotationUtil {
     // Sprint 7-bis : binding objet
    
 
-    private static Object bindObject(String prefix,Class<?> type,HttpServletRequest request) throws Exception {
+    
+    private static Object bindObject(
+            String prefix,
+            Class<?> type,
+            HttpServletRequest request) throws Exception {
 
+        String contentType = request.getContentType();
+
+        // Nouveau : traitement des requêtes JSON
+        if (contentType != null
+                && contentType.toLowerCase().contains("application/json")) {
+
+            StringBuilder json = new StringBuilder();
+
+            try (BufferedReader reader = request.getReader()) {
+                String ligne;
+
+                while ((ligne = reader.readLine()) != null) {
+                    json.append(ligne);
+                }
+            }
+
+            if (json.length() == 0) {
+                throw new IllegalArgumentException(
+                        "Le corps JSON de la requête est vide"
+                );
+            }
+
+            ObjectMapper mapper = new ObjectMapper();
+            mapper.registerModule(new JavaTimeModule());
+
+            mapper.configure(
+                    DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES,
+                    false
+            );
+
+            return mapper.readValue(json.toString(), type);
+        }
+
+        // Ancien fonctionnement : formulaires classiques
         forceMultipartParsing(request);
 
         Object object = type.getDeclaredConstructor().newInstance();
 
         PropertyDescriptor[] properties =
-            Introspector.getBeanInfo(type, Object.class)
+                Introspector.getBeanInfo(type, Object.class)
                         .getPropertyDescriptors();
 
         for (PropertyDescriptor property : properties) {
@@ -452,34 +496,48 @@ public class AnnotationUtil {
                 String value = request.getParameter(parameterName);
                 if (value == null) continue;
 
-                Object convertedValue = convertParameter(value, propertyType);
+                Object convertedValue =
+                        convertParameter(value, propertyType);
+
                 setter.invoke(object, convertedValue);
 
             } else if (propertyType == MapFile.class) {
 
                 MapFile mapFile = bindFile(parameterName, request);
+
                 if (mapFile != null) {
                     setter.invoke(object, mapFile);
                 }
 
             } else if (List.class.isAssignableFrom(propertyType)) {
 
-                if (!hasParametersWithPrefix(request, parameterName + "[")) continue;
+                if (!hasParametersWithPrefix(
+                        request, parameterName + "[")) {
+                    continue;
+                }
 
-                List<Object> list = bindList(parameterName, setter, request);
+                List<Object> list =
+                        bindList(parameterName, setter, request);
+
                 setter.invoke(object, list);
 
             } else {
 
-                if (!hasParametersWithPrefix(request, parameterName + ".")) continue;
+                if (!hasParametersWithPrefix(
+                        request, parameterName + ".")) {
+                    continue;
+                }
 
-                Object nestedObject = bindObject(parameterName, propertyType, request);
+                Object nestedObject =
+                        bindObject(parameterName, propertyType, request);
+
                 setter.invoke(object, nestedObject);
             }
         }
 
         return object;
     }
+
 
     private static void forceMultipartParsing(HttpServletRequest request) {
         String contentType = request.getContentType();

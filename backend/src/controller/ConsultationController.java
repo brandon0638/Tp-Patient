@@ -7,6 +7,7 @@ import com.annotation.Param;
 import com.annotation.Auth;
 import com.annotation.Role;
 import com.session.SessionAko;
+import com.exception.ForbiddenException;
 
 import model.Consultation;
 import service.ConsultationService;
@@ -14,7 +15,6 @@ import service.ConsultationService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
-import java.util.Collections;
 import java.util.List;
 
 @Controllerako
@@ -46,6 +46,16 @@ public class ConsultationController {
         return service.create(consultation, idMedecin);
     }
 
+    // GET /consultations
+    // Récupérer toutes les consultations
+    @Auth
+    @Role({"MEDECIN"})
+    @WebAPI
+    @UrlMapping(value = "/consultations", method = "GET")
+    public List<Consultation> findAll() throws Exception {
+        return service.findAll();
+    }
+
     // GET /consultations/detail?id=1
     // Consulter le détail d'une consultation
     @Auth
@@ -66,9 +76,11 @@ public class ConsultationController {
 
         // Un patient ne peut consulter que ses propres consultations
         if (idPatient != null
-                && idPatient != consultation.getIdPatient()) {
+                && !idPatient.equals(consultation.getIdPatient())) {
 
-            return null;
+            throw new ForbiddenException(
+                    "Vous ne pouvez pas consulter cette consultation"
+            );
         }
 
         return consultation;
@@ -87,8 +99,11 @@ public class ConsultationController {
         Integer idPatient = (Integer) session.get("idPatient");
 
         // Un patient ne peut consulter que son propre historique
-        if (idPatient != null && idPatient != id) {
-            return Collections.emptyList();
+        if (idPatient != null && !idPatient.equals(id)) {
+
+            throw new ForbiddenException(
+                    "Vous ne pouvez pas consulter l'historique d'un autre patient"
+            );
         }
 
         return service.findByPatientId(id);

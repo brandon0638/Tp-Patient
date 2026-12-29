@@ -20,7 +20,7 @@ public class RabbitMQProducer {
 
     private static final String QUEUE_NAME = "patient.queue";
 
-    public void sendGenerateQrMessage(int patientId) throws Exception {
+    public void sendGenerateQrMessage(int consultationId) throws Exception {
 
         ConnectionFactory factory = new ConnectionFactory();
 
@@ -49,7 +49,7 @@ public class RabbitMQProducer {
             // Construire le message JSON
             String message = "{"
                 + "\"messageId\":\"" + messageId + "\","
-                + "\"patientId\":" + patientId + ","
+                + "\"consultationId\":" + consultationId + ","
                 + "\"action\":\"GENERATE_QR\""
                 + "}";
 

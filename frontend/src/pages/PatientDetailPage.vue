@@ -125,9 +125,9 @@ onMounted(async () => {
 
       <div class="detail-divider"></div>
 
-      <PatientQRCode
+      <!-- <PatientQRCode
         :patient-id="patient.id"
-      />
+      /> -->
 
       <div class="form-actions">
         <RouterLink

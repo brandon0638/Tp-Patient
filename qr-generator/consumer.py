@@ -4,9 +4,7 @@ import json
 from qr_generator import generate_qr_code
 
 
-
 # CONFIGURATION
-
 
 RABBITMQ_HOST = "localhost"
 RABBITMQ_PORT = 5672
@@ -23,7 +21,6 @@ RETRY_DELAY = 5000  # 5 secondes
 
 # TRAITEMENT DES MESSAGES
 
-
 def traiter_message(ch, method, properties, body):
 
     try:
@@ -35,26 +32,26 @@ def traiter_message(ch, method, properties, body):
 
         # 2. Vérifier les champs
         message_id = message.get("messageId")
-        patient_id = message.get("patientId")
+        consultation_id = message.get("consultationId")
         action = message.get("action")
 
         if not isinstance(message_id, str) or not message_id.strip():
             raise ValueError("messageId invalide")
 
-        if type(patient_id) is not int or patient_id <= 0:
-            raise ValueError("patientId invalide")
+        if type(consultation_id) is not int or consultation_id <= 0:
+            raise ValueError("consultationId invalide")
 
         if action != "GENERATE_QR":
             raise ValueError(f"Action inconnue : {action}")
 
         # 3. Générer le QR Code
         print(f"\nMessage reçu : {message_id}")
-        print(f"Patient ID : {patient_id}")
+        print(f"Consultation ID : {consultation_id}")
         print(f"Action : {action}")
 
-        generate_qr_code({"id": patient_id})
+        generate_qr_code({"id": consultation_id})
 
-        print(f"QR code traité pour le patient {patient_id}")
+        print(f"QR code traité pour la consultation {consultation_id}")
 
         # 4. Confirmer le message
         ch.basic_ack(
@@ -63,7 +60,7 @@ def traiter_message(ch, method, properties, body):
 
     except (json.JSONDecodeError, KeyError, ValueError) as e:
 
-        # Erreur permanente : direction DLQ
+        # Erreur permanente
         print(f"Message invalide : {e}")
         print("Envoi vers la DLQ.")
 
@@ -88,7 +85,6 @@ def traiter_message(ch, method, properties, body):
 
         if next_attempt >= MAX_RETRIES:
 
-            # Nombre maximal atteint
             print("Nombre maximal atteint.")
             print("Envoi vers la DLQ.")
 
@@ -141,9 +137,7 @@ def traiter_message(ch, method, properties, body):
                 )
 
 
-
 # CONNEXION RABBITMQ
-
 
 def main():
 
@@ -168,9 +162,7 @@ def main():
         durable=True
     )
 
-    # File de retry :
-    # après 5 secondes, le message retourne
-    # automatiquement dans patient.queue.
+    # File de retry
     channel.queue_declare(
         queue=RETRY_QUEUE,
         durable=True,

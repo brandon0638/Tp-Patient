@@ -115,6 +115,31 @@ public class ConsultationRepository {
         return null;
     }
 
+
+    // Récupérer toutes les consultations
+    public List<Consultation> findAll() throws Exception {
+
+        List<Consultation> consultations = new ArrayList<>();
+
+        String sql =
+                "SELECT * FROM consultation " +
+                "ORDER BY date_consultation DESC";
+
+        try (Connection connection = getConnection();
+                PreparedStatement statement =
+                        connection.prepareStatement(sql)) {
+
+            try (ResultSet rs = statement.executeQuery()) {
+
+                while (rs.next()) {
+                    consultations.add(mapConsultation(rs));
+                }
+            }
+        }
+
+        return consultations;
+    }
+
     // Récupérer toutes les consultations d'un patient
     public List<Consultation> findByPatientId(int idPatient) throws Exception {
 

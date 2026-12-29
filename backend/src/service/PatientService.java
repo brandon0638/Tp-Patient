@@ -2,7 +2,6 @@ package service;
 
 import model.Patient;
 import repository.PatientRepository;
-import messaging.RabbitMQProducer;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -15,18 +14,12 @@ public class PatientService {
     @Autowired
     private PatientRepository repository;
 
-    @Autowired
-    private RabbitMQProducer rabbitMQProducer;
-
     public Patient create(Patient patient) throws Exception {
 
-        // 1. Enregistrer le patient dans MySQL
+        // Enregistrer le patient dans MySQL
         Patient savedPatient = repository.save(patient);
 
-        // 2. Envoyer le message à RabbitMQ
-        rabbitMQProducer.sendGenerateQrMessage(savedPatient.getId());
-
-        // 3. Retourner le patient enregistré
+        // Retourner le patient enregistré
         return savedPatient;
     }
 

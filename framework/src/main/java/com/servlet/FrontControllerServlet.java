@@ -6,6 +6,7 @@ import com.util.AnnotationUtil;
 import com.util.RouteMapping;
 import com.util.UrlMethod;
 import com.exception.ForbiddenException;
+import com.exception.BadRequestException;
 
 import javax.servlet.RequestDispatcher;
 import javax.servlet.ServletException;
@@ -121,6 +122,12 @@ public class FrontControllerServlet extends HttpServlet {
             response.setContentType("text/plain;charset=UTF-8");
             response.getWriter().println(e.getMessage());
 
+        } catch (BadRequestException e) {
+
+            response.setStatus(HttpServletResponse.SC_BAD_REQUEST);
+            response.setContentType("text/plain;charset=UTF-8");
+            response.getWriter().println(e.getMessage());
+        
         } catch(Exception e) {
 
             throw new ServletException("Erreur invocation controller",e);

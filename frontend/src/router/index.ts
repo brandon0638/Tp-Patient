@@ -16,6 +16,9 @@ import PatientsPage from '../pages/PatientsPage.vue'
 import PatientDetailPage from '../pages/PatientDetailPage.vue'
 import PatientCreatePage from '../pages/PatientCreatePage.vue'
 import PatientEditPage from '../pages/PatientEditPage.vue'
+import ConsultationsPage from '../pages/ConsultationsPage.vue'
+import ConsultationCreatePage from '../pages/ConsultationCreatePage.vue'
+import ConsultationDetailPage from '../pages/ConsultationDetailPage.vue'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -77,6 +80,33 @@ const router = createRouter({
           component: PatientEditPage,
           meta: {
             roles: ['MEDECIN'],
+          },
+        },
+
+        {
+          path: 'consultations',
+          name: 'consultations',
+          component: ConsultationsPage,
+          meta: {
+            roles: ['MEDECIN'],
+          },
+        },
+
+        {
+          path: 'consultations/nouvelle',
+          name: 'consultation-create',
+          component: ConsultationCreatePage,
+          meta: {
+            roles: ['MEDECIN'],
+          },
+        },
+
+        {
+          path: 'consultations/:id',
+          name: 'consultation-detail',
+          component: ConsultationDetailPage,
+          meta: {
+            roles: ['MEDECIN', 'PATIENT'],
           },
         },
       ],

@@ -54,13 +54,23 @@ onMounted(async () => {
         </p>
       </div>
 
+      
+    <div v-if="estMedecin" class="row" style="gap: 10px;">
       <RouterLink
-        v-if="estMedecin"
-        to="/patients/nouveau"
+        to="/consultations"
+        class="button button-secondary"
+      >
+        Voir les consultations
+      </RouterLink>
+
+      <RouterLink
+        to="/consultations/nouvelle"
         class="button button-primary"
       >
-        + Nouveau patient
+        + Nouvelle consultation
       </RouterLink>
+    </div>
+
     </div>
 
     <div v-if="chargement" class="loading">
