@@ -346,6 +346,9 @@ public class AnnotationUtil {
         if(type == short.class) return Short.parseShort(value);
         if(type == Byte.class) return Byte.valueOf(value);
         if(type == byte.class) return Byte.parseByte(value);
+        if (type == java.math.BigDecimal.class) {
+            return new java.math.BigDecimal(value);
+        }
 
         if(type == Character.class) {
             if(value.isEmpty()) return null;
@@ -417,6 +420,7 @@ public class AnnotationUtil {
             || type == Byte.class || type == byte.class
             || type == Character.class || type == char.class
             || type == java.time.LocalDate.class
+            || type == java.math.BigDecimal.class
             || type == java.time.LocalDateTime.class;
     }
 
